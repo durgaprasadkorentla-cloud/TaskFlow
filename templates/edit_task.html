@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task - TaskFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>Edit Your Task</h1>
+
+    <form action="{{ url_for('edit_task', task_id=task['id']) }}"
+          method="POST">
+
+        <label for="title">Task Title:</label>
+
+        <input type="text"
+               id="title"
+               name="title"
+               value="{{ task['title'] }}"
+               required>
+
+        <br><br>
+
+        <label for="description">Task Description:</label>
+
+        <textarea id="description"
+                  name="description">{{ task['description'] }}</textarea>
+
+        <br><br>
+
+        <label for="priority">Task Priority:</label>
+
+        <select name="priority" id="priority">
+            <option value="High" {% if task['priority'] == 'High' %}selected{% endif %}>High</option>
+            <option value="Medium" {% if task['priority'] == 'Medium' %}selected{% endif %}>Medium</option>
+            <option value="Low" {% if task['priority'] == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+
+        <br><br>
+        <label for="due_date">Due Date:</label>
+        <input type="date"
+               id="due_date"
+               name="due_date"
+               value="{{ task['due_date'] or '' }}"
+               required>
+
+        <br><br>
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</body>
+</html>

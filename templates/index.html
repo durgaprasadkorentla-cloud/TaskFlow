@@ -1,0 +1,321 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>TaskFlow</title>
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+
+    <body class="dashboard-page">
+
+
+   <!-- LEFT SIDEBAR -->
+<div class="logout-container">
+
+    <h2 class="sidebar-logo">TaskFlow</h2>
+
+    <div class="profile-section">
+        <div class="profile-icon">
+            👤
+        </div>
+
+        <h3>{{ session.get('user_name', 'User') }}</h3>
+        <p>Welcome back!</p>
+    </div>
+
+    <div class="sidebar-menu">
+
+        <a href="{{ url_for('home') }}">
+            ▦ Dashboard
+        </a>
+
+        <a href="{{ url_for('home') }}#myTasks">
+            ☑ My Tasks
+        </a>
+
+        <a href="{{ url_for('home') }}#taskDashboard">
+            ▣ Statistics
+        </a>
+
+        <a href="{{ url_for('calendar') }}">
+            📅 Calendar
+        </a>
+
+    </div>
+
+    <!-- LOGOUT MUST BE INSIDE THE SIDEBAR -->
+    <form method="POST" action="{{ url_for('logout') }}">
+        <button type="submit" class="logout-button">
+            ↪ Logout
+        </button>
+    </form>
+
+</div>
+
+
+        <h1>Welcome to TaskFlow</h1>
+
+        <p>Your personal task management system.</p>
+        <p>Manage your daily tasks efficiently and stay productive.</p>
+
+        <!-- BROWSER NOTIFICATIONS -->
+<div class="notification-section">
+    <h2>Daily Task Notifications</h2>
+
+    <p>Enable browser notifications to receive reminders about tasks due today or overdue.</p>
+
+    <button type="button" id="enableNotifications">
+        Enable Notifications
+    </button>
+
+    <p id="notificationStatus"></p>
+</div>
+
+        <hr>
+
+        <!-- ADD NEW TASK -->
+        <h2>Add New Task</h2>
+
+        <form action="{{ url_for('add_task') }}" method="POST">
+
+            <label for="title">Task Title:</label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Enter your task title"
+                required
+            >
+
+            <br><br>
+
+            <label for="description">Task Description:</label>
+
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Enter task description"
+            ></textarea>
+
+            <br><br>
+
+            <label for="priority">Task Priority:</label>
+
+            <select name="priority" id="priority">
+
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+
+            </select>
+
+            <br><br>
+
+            <label for="due_date">Due Date:</label>
+
+            <input
+                type="date"
+                id="due_date"
+                name="due_date"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit">Add Task</button>
+
+        </form>
+
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <h2 id="taskDashboard">Task Dashboard</h2>
+
+    <div class="dashboard">
+
+        <div class="stat-card">
+            <h3>Total Tasks</h3>
+            <h2>{{ stats['total'] }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Tasks</h3>
+            <h2>{{ stats['pending'] or 0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed Tasks</h3>
+            <h2>{{ stats['completed'] or 0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>High Priority</h3>
+            <h2>{{ stats['high_priority'] or 0 }}</h2>
+        </div>
+
+    </div>
+
+    <hr>
+
+
+        <hr>
+
+        <!-- SEARCH AND FILTER -->
+        <h2>Search and Filter Tasks</h2>
+
+        <form method="GET" action="{{ url_for('home') }}">
+
+            <!-- Search -->
+            <input
+                type="text"
+                name="search"
+                placeholder="Search task by title..."
+                value="{{ search_query }}"
+            >
+
+            <!-- Priority Filter -->
+            <select name="priority">
+
+                <option value="All"
+                    {% if priority_filter == 'All' %}selected{% endif %}>
+                    All Priorities
+                </option>
+
+                <option value="High"
+                    {% if priority_filter == 'High' %}selected{% endif %}>
+                    High
+                </option>
+
+                <option value="Medium"
+                    {% if priority_filter == 'Medium' %}selected{% endif %}>
+                    Medium
+                </option>
+
+                <option value="Low"
+                    {% if priority_filter == 'Low' %}selected{% endif %}>
+                    Low
+                </option>
+
+            </select>
+
+            <!-- Status Filter -->
+            <select name="status">
+
+                <option value="All"
+                    {% if status_filter == 'All' %}selected{% endif %}>
+                    All Status
+                </option>
+
+                <option value="Pending"
+                    {% if status_filter == 'Pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="Completed"
+                    {% if status_filter == 'Completed' %}selected{% endif %}>
+                    Completed
+                </option>
+
+            </select>
+
+            <!-- Sorting -->
+            <select name="sort">
+
+                <option value="newest"
+                    {% if sort_by == 'newest' %}selected{% endif %}>
+                    Newest First
+                </option>
+
+                <option value="oldest"
+                    {% if sort_by == 'oldest' %}selected{% endif %}>
+                    Oldest First
+                </option>
+
+                <option value="due_soon"
+                    {% if sort_by == 'due_soon' %}selected{% endif %}>
+                    Due Date: Soonest
+                </option>
+
+                <option value="due_later"
+                    {% if sort_by == 'due_later' %}selected{% endif %}>
+                    Due Date: Latest
+                </option>
+
+            </select>
+
+            <button type="submit">Apply Filters</button>
+
+            <a href="{{ url_for('home') }}">Clear Filters</a>
+
+        </form>
+
+        <hr>
+
+        <!-- DISPLAY TASKS -->
+        <h2 id="myTasks">My Tasks</h2>
+
+        {% if tasks %}
+
+            {% for task in tasks %}
+
+                <div class="task-card">
+
+                    <h3>{{ task['title'] }}</h3>
+
+                    <p>{{ task['description'] }}</p>
+
+                    <p>Status: {{ task['status'] }}</p>
+
+                    <p>Priority: {{ task['priority'] }}</p>
+
+                    <p>Due Date: {{ task['due_date'] }}</p>
+
+                    <!-- EDIT TASK -->
+                    <a href="{{ url_for('edit_task', task_id=task['id']) }}">
+                        <button type="button">Edit Task</button>
+                    </a>
+
+                    <!-- COMPLETE TASK -->
+                    {% if task['status'] == 'Pending' %}
+
+                        <form
+                            action="{{ url_for('complete_task', task_id=task['id']) }}"
+                            method="POST"
+                        >
+
+                            <button type="submit">Complete Task</button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- DELETE TASK -->
+                    <form
+                        action="{{ url_for('delete_task', task_id=task['id']) }}"
+                        method="POST"
+                    >
+
+                        <button type="submit">Delete Task</button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No matching tasks found. Try changing your filters!</p>
+
+        {% endif %}
+
+<script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+
+</body>
+</html>

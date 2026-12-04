@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Calendar</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="logout-container">
+        <h2 class="sidebar-logo">TaskFlow</h2>
+
+        <div class="profile-section">
+            <div class="profile-icon">👤</div>
+            <h3>{{ session.get('user_name', 'User') }}</h3>
+            <p>Welcome back!</p>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="{{ url_for('home') }}">▦ Dashboard</a>
+            <a href="{{ url_for('home') }}#myTasks">☑ My Tasks</a>
+            <a href="{{ url_for('home') }}#taskDashboard">▣ Statistics</a>
+            <a href="{{ url_for('calendar') }}">📅 Calendar</a>
+        </div>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-button">↪ Logout</button>
+        </form>
+    </div>
+
+    <h1>Task Calendar</h1>
+    <p>View your tasks according to their due dates.</p>
+
+    <div class="calendar-container">
+
+        <div class="calendar-toolbar">
+            <button type="button" id="previousMonth">← Previous</button>
+            <h2 id="monthLabel"></h2>
+            <button type="button" id="nextMonth">Next →</button>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <p class="calendar-note">
+            Tasks with a due date appear on their scheduled day.
+        </p>
+    </div>
+
+    <p>
+        <a href="{{ url_for('home') }}">← Back to Dashboard</a>
+    </p>
+
+    <script>
+        const calendarTasks = {{ calendar_tasks | tojson }};
+
+        const grid = document.getElementById("calendarGrid");
+        const monthLabel = document.getElementById("monthLabel");
+
+        const weekdays = [
+            "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+        ];
+
+        let currentDate = new Date();
+        currentDate.setDate(1);
+
+        const tasksByDate = {};
+
+        calendarTasks.forEach(task => {
+            if (!task.due_date) return;
+
+            if (!tasksByDate[task.due_date]) {
+                tasksByDate[task.due_date] = [];
+            }
+
+            tasksByDate[task.due_date].push(task);
+        });
+
+        function renderCalendar() {
+            grid.replaceChildren();
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            monthLabel.textContent =
+                currentDate.toLocaleString("en-US", {
+                    month: "long",
+                    year: "numeric"
+                });
+
+            weekdays.forEach(day => {
+                const heading = document.createElement("div");
+                heading.className = "calendar-weekday";
+                heading.textContent = day;
+                grid.appendChild(heading);
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+            const today = new Date();
+            const todayKey = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+
+            for (let cellIndex = 0; cellIndex < totalCells; cellIndex++) {
+                const dayNumber = cellIndex - firstDay + 1;
+                const cell = document.createElement("div");
+                cell.className = "calendar-cell";
+
+                if (dayNumber < 1 || dayNumber > daysInMonth) {
+                    cell.classList.add("calendar-empty");
+                    grid.appendChild(cell);
+                    continue;
+                }
+
+                const dateKey = [
+                    year,
+                    String(month + 1).padStart(2, "0"),
+                    String(dayNumber).padStart(2, "0")
+                ].join("-");
+
+                const number = document.createElement("div");
+                number.className = "calendar-day-number";
+                number.textContent = dayNumber;
+
+                if (dateKey === todayKey) {
+                    number.classList.add("calendar-today");
+                }
+
+                cell.appendChild(number);
+
+                const dayTasks = tasksByDate[dateKey] || [];
+
+                dayTasks.forEach(task => {
+                    const taskElement = document.createElement("div");
+                    taskElement.className = "calendar-task-chip";
+
+                    const status = String(task.status || "")
+                        .toLowerCase()
+                        .replace(/[^a-z0-9-]/g, "");
+
+                    taskElement.classList.add(
+                        status === "completed" ? "task-completed" : "task-pending"
+                    );
+
+                    taskElement.textContent = task.title || "Untitled task";
+                    taskElement.title =
+                        `${task.title || "Untitled task"} | ${task.priority || "Medium"} priority`;
+
+                    cell.appendChild(taskElement);
+                });
+
+                grid.appendChild(cell);
+            }
+        }
+
+        document.getElementById("previousMonth").addEventListener("click", () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById("nextMonth").addEventListener("click", () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        renderCalendar();
+    </script>
+
+</body>
+</html>
