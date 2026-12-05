@@ -152,24 +152,19 @@ python -m pytest -v
 ## Application Screenshots
 
 ### 1. Login Page
-
-![TaskFlow Login Page](docs/screenshots/01-login-page.png)
+![TaskFlow Login Page](docs/screenshots/login-page.png)
 
 ### 2. Dashboard
-
-![TaskFlow Dashboard](docs/screenshots/02-dashboard.png)
+![TaskFlow Dashboard](docs/screenshots/dashboard.png)
 
 ### 3. My Tasks
-
-![TaskFlow My Tasks](docs/screenshots/03-my-tasks.png)
+![TaskFlow My Tasks](docs/screenshots/my-tasks.png)
 
 ### 4. Calendar
-
-![TaskFlow Calendar](docs/screenshots/04-calendar.png)
+![TaskFlow Calendar](docs/screenshots/calendar.png)
 
 ### 5. Forgot Password
-
-![TaskFlow Forgot Password](docs/screenshots/05-forgot-password.png)
+![TaskFlow Forgot Password](docs/screenshots/Forgot%20Password.png)
 
 ## Author
 
