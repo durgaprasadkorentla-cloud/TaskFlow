@@ -149,6 +149,28 @@ python -m pytest -v
 - Role-based access control
 - Enhanced API authentication and documentation
 
+## Application Screenshots
+
+### 1. Login Page
+
+![TaskFlow Login Page](docs/screenshots/01-login-page.png)
+
+### 2. Dashboard
+
+![TaskFlow Dashboard](docs/screenshots/02-dashboard.png)
+
+### 3. My Tasks
+
+![TaskFlow My Tasks](docs/screenshots/03-my-tasks.png)
+
+### 4. Calendar
+
+![TaskFlow Calendar](docs/screenshots/04-calendar.png)
+
+### 5. Forgot Password
+
+![TaskFlow Forgot Password](docs/screenshots/05-forgot-password.png)
+
 ## Author
 
 **Durga Prasad**
