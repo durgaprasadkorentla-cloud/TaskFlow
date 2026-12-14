@@ -1231,7 +1231,13 @@ def api_tasks():
             "tasks": [dict(task) for task in tasks]
         })
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "A valid JSON object is required."
+        }), 400
 
     title = str(data.get("title", "")).strip()
     description = str(data.get("description", "")).strip()
