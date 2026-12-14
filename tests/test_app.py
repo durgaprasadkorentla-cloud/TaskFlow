@@ -162,6 +162,21 @@ def test_api_requires_login(client):
     assert data["success"] is False
 
 
+def test_api_rejects_non_object_json_when_creating_task(client):
+    register_and_login(client)
+
+    # The create endpoint must accept a JSON object, not arrays or scalars.
+    for payload in ([], "not an object", None):
+        response = client.post("/api/tasks", json=payload)
+
+        assert response.status_code == 400
+
+        data = response.get_json()
+
+        assert data["success"] is False
+        assert data["message"] == "A valid JSON object is required."
+
+
 def test_api_can_create_and_list_tasks(client):
     register_and_login(client)
 
