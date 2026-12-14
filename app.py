@@ -40,10 +40,19 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "taskflow-local-development-key-change-before-deployment"
-)
+# Keep development convenient, but never let production use a known fallback.
+APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+if not SECRET_KEY:
+    if APP_ENV == "production":
+        raise RuntimeError(
+            "SECRET_KEY is required when APP_ENV is set to 'production'."
+        )
+
+    SECRET_KEY = secrets.token_urlsafe(32)
+
+app.config["SECRET_KEY"] = SECRET_KEY
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
