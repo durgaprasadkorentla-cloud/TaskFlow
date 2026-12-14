@@ -60,7 +60,7 @@ TaskFlow/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/durgaprasadkorentla-cloud/TaskFlow.git
 cd TaskFlow
 ```
 
@@ -94,11 +94,13 @@ Update `.env` with your own values:
 
 - Gmail SMTP username
 - Gmail App Password
-- Secret key
+- A strong, private `SECRET_KEY`
 - Application URL
 - Cookie security settings
 
-Never upload your actual `.env` file.
+For local development, TaskFlow generates a temporary random secret key if one is not supplied. Set `SECRET_KEY` explicitly for a stable local session configuration. In production, set `APP_ENV=production` and provide `SECRET_KEY`; the application will refuse to start without it.
+
+Never upload your actual `.env` file or commit real credentials.
 
 ### 5. Run the application
 
